@@ -11,6 +11,7 @@ from astropy.wcs import WCS, Sip
 
 # First-party/Local
 from pandoraref import NIRDAReference, VISDAReference
+from pandoraref.dummy import _write_dummy, create_nirda_dummy_dark
 
 
 def test_path_objects():
@@ -96,6 +97,35 @@ def test_pixel_position_round_trip():
     assert np.isclose(
         obj.get_position_from_wavelength(1 * u.micron).value, 49.63, atol=0.1
     )
+    # Wavelengths past the table's blue turnover map to its last row, not
+    # to rows past the turnover.
+    edge = obj.get_position_from_wavelength([0.8, 0.805] * u.micron)
+    assert np.all(edge.value < 196)
+    assert np.allclose(edge, edge[0])
+
+
+def test_get_pixel_error():
+    for Ref in [NIRDAReference, VISDAReference]:
+        errors = Ref().get_pixel_error(np.array([100.0, 1000.0]))
+        assert np.all(np.isfinite(errors)) and np.all(errors > 0)
+
+
+def test_dummy_files_keep_real_data(tmp_path):
+    """Dummy products never replace files that are not dummies."""
+    dummy = create_nirda_dummy_dark()
+    path = str(tmp_path / "dark.fits")
+    measured = fits.HDUList(
+        [fits.PrimaryHDU(header=fits.Header([("DATASRC", "SCIENCE")]))]
+    )
+    measured.writeto(path)
+    _write_dummy(dummy, path)
+    assert fits.getheader(path)["DATASRC"] == "SCIENCE"
+
+    os.remove(path)
+    _write_dummy(dummy, path)
+    assert fits.getheader(path)["DATASRC"] == "DUMMY"
+    _write_dummy(dummy, path)
+    assert fits.getheader(path)["DATASRC"] == "DUMMY"
 
 
 def test_get_spectrum_normalization():

@@ -173,6 +173,7 @@ Below is a table of the contents of `pandoraref`. This table is updated automati
 | VISDA        | gain_file                   | dummy          | DUMMY         | Pandora DPC Software | Christina Hedges | 2026-01-20  | 2.81 KB     |
 | VISDA        | magnitude_conversion_file   | v1.1.0         | SCIENCE       | Pandora DPC Software | Christina Hedges | 2026-06-10  | 2.81 KB     |
 | VISDA        | nonlin_file                 | dummy          | DUMMY         | Pandora DPC Software | Christina Hedges | 2026-01-20  | 8.44 KB     |
+| VISDA        | pixel_error_file            | v1.0.0         | SCIENCE       | Pandora DPC Software | Christina Hedges | 2026-08-13  | 2.81 KB     |
 | VISDA        | prf_file                    | v1.0.3         | SCIENCE       | Pandora DPC Software | Christina Hedges | 2026-08-13  | 25.31 KB    |
 | VISDA        | qe_file                     | v0.1.0         | VENDOR        | Pandora DPC Software | Christina Hedges | 2025-11-14  | 8.44 KB     |
 | VISDA        | readnoise_file              | dummy          | DUMMY         | Pandora DPC Software | Christina Hedges | 2026-01-20  | 2.81 KB     |

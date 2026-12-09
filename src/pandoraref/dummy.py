@@ -1,5 +1,8 @@
 """Module for making dummy files. Use these as a way to set expectations for how files should be structured, if you have no other option."""
 
+# Standard library
+import os
+
 # Third-party
 import astropy.units as u
 import numpy as np
@@ -7,7 +10,7 @@ from astropy.io import fits
 from astropy.time import Time
 from astropy.wcs import WCS
 
-from . import PACKAGEDIR
+from . import PACKAGEDIR, logger
 from .wcs import _read_distortion_file, create_sip, create_wcs
 
 __all__ = ["create_dummy_reference_products"]
@@ -821,59 +824,44 @@ def create_nirda_v0_1_0_sip():
     return hdulist
 
 
+def _write_dummy(hdulist, path, overwrite=True):
+    """Write ``hdulist`` to ``path`` unless ``path`` holds a file whose
+    ``DATASRC`` is not ``DUMMY`` (measured, simulated or vendor data)."""
+    if os.path.isfile(path):
+        source = fits.getheader(path).get("DATASRC", "DUMMY")
+        if source != "DUMMY":
+            logger.info(f"Kept {path} ({source}).")
+            return
+    hdulist.writeto(path, overwrite=overwrite)
+
+
 def create_dummy_reference_products(overwrite=True):
-    """Populate this package with dummy reference files."""
+    """Populate this package with dummy reference files.
 
-    # VISDA
-    hdulist = create_visda_dummy_flat()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/flat.fits", overwrite=overwrite)
-    hdulist = create_visda_dummy_bias()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/bias.fits", overwrite=overwrite)
-    hdulist = create_visda_dummy_dark()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/dark.fits", overwrite=overwrite)
-    hdulist = create_visda_dummy_gain()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/gain.fits", overwrite=overwrite)
-    hdulist = create_visda_dummy_read_noise()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/visda/readnoise.fits", overwrite=overwrite
-    )
-    hdulist = create_visda_dummy_bad_pixel_map()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/visda/badpix.fits", overwrite=overwrite
-    )
-    hdulist = create_visda_dummy_non_linearity()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/visda/nonlin.fits", overwrite=overwrite
-    )
-    hdulist = create_visda_v0_1_0_sip()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/sip.fits", overwrite=overwrite)
-    hdulist = create_visda_v0_1_0_wcs()
-    hdulist.writeto(f"{PACKAGEDIR}/data/visda/wcs.fits", overwrite=overwrite)
+    Existing files that are not dummies (``DATASRC`` other than ``DUMMY``)
+    are kept.
+    """
 
-    # NIRDA
-    hdulist = create_nirda_dummy_flat()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/flat.fits", overwrite=overwrite)
-    hdulist = create_nirda_dummy_bias()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/bias.fits", overwrite=overwrite)
-    hdulist = create_nirda_dummy_dark()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/dark.fits", overwrite=overwrite)
-    hdulist = create_nirda_dummy_gain()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/gain.fits", overwrite=overwrite)
-    hdulist = create_nirda_dummy_read_noise()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/nirda/readnoise.fits", overwrite=overwrite
-    )
-    hdulist = create_nirda_dummy_bad_pixel_map()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/nirda/badpix.fits", overwrite=overwrite
-    )
-    hdulist = create_nirda_dummy_non_linearity()
-    hdulist.writeto(
-        f"{PACKAGEDIR}/data/nirda/nonlin.fits", overwrite=overwrite
-    )
-    hdulist = create_nirda_v0_1_0_sip()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/sip.fits", overwrite=overwrite)
-    hdulist = create_nirda_v0_1_0_wcs()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/wcs.fits", overwrite=overwrite)
-    hdulist = create_nirda_dummy_qe()
-    hdulist.writeto(f"{PACKAGEDIR}/data/nirda/qe.fits", overwrite=overwrite)
+    products = {
+        "visda/flat.fits": create_visda_dummy_flat,
+        "visda/bias.fits": create_visda_dummy_bias,
+        "visda/dark.fits": create_visda_dummy_dark,
+        "visda/gain.fits": create_visda_dummy_gain,
+        "visda/readnoise.fits": create_visda_dummy_read_noise,
+        "visda/badpix.fits": create_visda_dummy_bad_pixel_map,
+        "visda/nonlin.fits": create_visda_dummy_non_linearity,
+        "visda/sip.fits": create_visda_v0_1_0_sip,
+        "visda/wcs.fits": create_visda_v0_1_0_wcs,
+        "nirda/flat.fits": create_nirda_dummy_flat,
+        "nirda/bias.fits": create_nirda_dummy_bias,
+        "nirda/dark.fits": create_nirda_dummy_dark,
+        "nirda/gain.fits": create_nirda_dummy_gain,
+        "nirda/readnoise.fits": create_nirda_dummy_read_noise,
+        "nirda/badpix.fits": create_nirda_dummy_bad_pixel_map,
+        "nirda/nonlin.fits": create_nirda_dummy_non_linearity,
+        "nirda/sip.fits": create_nirda_v0_1_0_sip,
+        "nirda/wcs.fits": create_nirda_v0_1_0_wcs,
+        "nirda/qe.fits": create_nirda_dummy_qe,
+    }
+    for name, create in products.items():
+        _write_dummy(create(), f"{PACKAGEDIR}/data/{name}", overwrite)

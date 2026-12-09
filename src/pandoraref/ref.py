@@ -98,6 +98,15 @@ class RefMixins:
         )
 
     @property
+    def pixel_error_file(self):
+        return os.path.join(
+            PACKAGEDIR,
+            "data",
+            self.name.lower(),
+            "pixel_error.fits",
+        )
+
+    @property
     def sip_file(self):
         return os.path.join(
             PACKAGEDIR,
@@ -587,15 +596,6 @@ class NIRDAReference(RefMixins):
             "pixel_position.fits",
         )
 
-    @property
-    def pixel_error_file(self):
-        return os.path.join(
-            PACKAGEDIR,
-            "data",
-            self.name.lower(),
-            "pixel_error.fits",
-        )
-
     @lru_cache()
     def _get_pixel_position_data(self):
         """This helper function ensures that we only have to do the IO of this file once"""
@@ -609,7 +609,11 @@ class NIRDAReference(RefMixins):
                     hdulist[1].header["TUNIT1"],
                 ),
             )
-        return wav_grid, pixel_position
+        # Wavelength falls with pixel to a minimum (0.805 um, blueward of
+        # the band) and then rises; the rows past the minimum would make the
+        # wavelength-to-pixel lookup ambiguous.
+        keep = slice(None, np.argmin(wav_grid) + 1)
+        return wav_grid[keep], pixel_position[keep]
 
     def get_position_from_wavelength(self, wavelength):
         """

@@ -5,6 +5,9 @@ Unreleased
 - NIRDA bad-pixel map v0.2.0: ``NEIGHBOR`` bit (value 2) on the 4 neighbors of ``BAD`` pixels
 - NIRDA pixel positions v2.0.1: wavelengths fitted to six CALSPEC stars (trace 1.2% longer); ``Pixel`` unit is now pixel
 - NIRDA flat v0.2.0: Penguin 120 K pixel-to-pixel flat in the science window, ones elsewhere
+- Fixed ``VISDAReference.get_pixel_error`` (no ``pixel_error_file``)
+- ``get_position_from_wavelength`` ignores the pixel-position rows past the blue turnover (0.805 um)
+- ``create_dummy_reference_products`` no longer overwrites files that are not dummies
 
 v2.9.2
 ------
