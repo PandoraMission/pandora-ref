@@ -3,6 +3,7 @@ Unreleased
 - Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
 - Measured NIRDA nonlinearity (beta = 2.6e-6 /DN) replaces the dummy file; added ``get_nonlin`` and ``get_nonlin_parameters``
 - NIRDA bad-pixel map v0.2.0: ``NEIGHBOR`` bit (value 2) on the 4 neighbors of ``BAD`` pixels
+- NIRDA pixel positions v2.0.1: wavelengths fitted to six CALSPEC stars (trace 1.2% longer); ``Pixel`` unit is now pixel
 
 v2.9.2
 ------

@@ -78,6 +78,26 @@ def test_get_pixel_position():
     assert len(pixel) == len(wavelength)
 
 
+def test_pixel_position_round_trip():
+    """The wavelength table is monotonic in the band and inverts itself."""
+    obj = NIRDAReference()
+    with fits.open(obj.pixel_position_file) as hdulist:
+        assert hdulist[0].header["STRETCH"] < 1
+        assert hdulist[1].header["TUNIT1"] == "pixel"
+        wavelength = hdulist[1].data["Wavelength"]
+    # The table turns over at 0.805 um, blueward of the band (0.87 um).
+    in_band = wavelength > 0.81
+    assert np.all(np.diff(wavelength[in_band]) < 0)
+
+    wavelength = np.linspace(0.9, 1.6, 8) * u.micron
+    pixel = obj.get_position_from_wavelength(wavelength)
+    assert np.allclose(obj.get_wavelength_from_position(pixel), wavelength)
+    # CALSPEC fit (2026-12): 1 um falls 49.6 rows from the star.
+    assert np.isclose(
+        obj.get_position_from_wavelength(1 * u.micron).value, 49.63, atol=0.1
+    )
+
+
 def test_get_spectrum_normalization():
     """Test the wcs getting"""
     obj = NIRDAReference()
