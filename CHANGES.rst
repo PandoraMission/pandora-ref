@@ -1,6 +1,7 @@
 Unreleased
 ----------
 - Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
+- Measured NIRDA nonlinearity (beta = 2.6e-6 /DN) replaces the dummy file; added ``get_nonlin`` and ``get_nonlin_parameters``
 
 v2.9.2
 ------

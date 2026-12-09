@@ -5,6 +5,7 @@ import os
 # Third-party
 import astropy.units as u
 import numpy as np
+import pytest
 from astropy.io import fits
 from astropy.wcs import WCS, Sip
 
@@ -98,6 +99,30 @@ def test_vega():
     w, s = obj._get_vega_data()
     assert isinstance(w, u.Quantity)
     assert isinstance(s, u.Quantity)
+
+
+def test_get_nonlin():
+    obj = NIRDAReference()
+    parameters = obj.get_nonlin_parameters()
+    beta = parameters["beta"].to_value(1 / u.adu)
+    assert 1e-6 < beta < 5e-6
+    assert parameters["valid_max"] == 13000 * u.adu
+
+    signal = np.array([-50.0, 0.0, 1000.0, 13000.0])
+    assert np.allclose(obj.get_nonlin(signal), signal + beta * signal**2)
+    counts = obj.get_nonlin(signal * u.count)
+    assert counts.unit == u.count
+    assert np.allclose(counts.value, obj.get_nonlin(signal))
+
+    # The lookup table in the file follows the same model.
+    with fits.open(obj.nonlin_file) as hdulist:
+        table = hdulist["NON LINEARITY"].data
+        assert np.allclose(
+            table["ADU_LINEAR"], obj.get_nonlin(table["ADU"]), rtol=1e-6
+        )
+
+    with pytest.raises(NotImplementedError):
+        VISDAReference().get_nonlin(signal)
 
 
 def test_get_zeropoint():

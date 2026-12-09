@@ -277,10 +277,54 @@ class RefMixins:
     @lru_cache()
     def _get_nonlin_data(self):
         """This helper function ensures that we only have to do the IO of this file once"""
-        raise NotImplementedError
+        header = fits.getheader(self.nonlin_file)
+        if "BETA" not in header:
+            raise NotImplementedError(
+                f"The {self.name} nonlinearity has not been measured; "
+                f"`{self.nonlin_file}` is a placeholder."
+            )
+        return {
+            "beta": header["BETA"] / u.adu,
+            "beta_error": header["BETA_ERR"] / u.adu,
+            "valid_max": header["VALIDMAX"] * u.adu,
+        }
 
-    def get_nonlin(self):
-        raise NotImplementedError
+    def get_nonlin_parameters(self):
+        """Get the nonlinearity coefficient.
+
+        The model is S_measured = S - beta S^2, with S the signal above the
+        reset level.
+
+        Returns
+        -------
+        parameters : dict
+            ``beta`` and ``beta_error`` (1/adu), and ``valid_max`` (adu),
+            the largest signal of the calibration data.
+        """
+        return dict(self._get_nonlin_data())
+
+    def get_nonlin(self, signal):
+        """
+        Get the linearized signal, S + beta S^2.
+
+        Parameters
+        ----------
+        signal : npt.NDArray or astropy.Quantity
+            Signal above the reset level in DN (adu or counts). Above
+            ``valid_max`` (see `get_nonlin_parameters`) the model is
+            extrapolated.
+
+        Returns
+        -------
+        linear : npt.NDArray or astropy.Quantity
+            Linearized signal, with the unit of ``signal``.
+        """
+        beta = self._get_nonlin_data()["beta"].value
+        values = u.Quantity(signal).value
+        linear = values + beta * values**2
+        if isinstance(signal, u.Quantity):
+            return linear * signal.unit
+        return linear
 
     @lru_cache()
     def get_dark(self):
