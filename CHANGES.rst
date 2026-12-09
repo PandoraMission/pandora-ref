@@ -1,5 +1,5 @@
-Unreleased
-----------
+v2.10.0
+-------
 - Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
 - Measured NIRDA nonlinearity (beta = 2.6e-6 /DN) replaces the dummy file; added ``get_nonlin`` and ``get_nonlin_parameters``
 - NIRDA bad-pixel map v0.2.0: ``NEIGHBOR`` bit (value 2) on the 4 neighbors of ``BAD`` pixels
@@ -8,6 +8,10 @@ Unreleased
 - Fixed ``VISDAReference.get_pixel_error`` (no ``pixel_error_file``)
 - ``get_position_from_wavelength`` ignores the pixel-position rows past the blue turnover (0.805 um)
 - ``create_dummy_reference_products`` no longer overwrites files that are not dummies
+
+v2.9.4
+------
+- Allowed Python 3.13 and 3.14
 
 v2.9.2
 ------
