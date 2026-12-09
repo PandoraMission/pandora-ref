@@ -101,6 +101,24 @@ def test_vega():
     assert isinstance(s, u.Quantity)
 
 
+def test_nirda_bad_pixel_neighbors():
+    obj = NIRDAReference()
+    flags = obj.get_bad_pixel()
+    bad = (flags & 1) != 0
+    neighbor = (flags & 2) != 0
+    assert bad.any()
+    with fits.open(obj.bad_pixel_file) as hdulist:
+        assert hdulist["BAD_PIX"].header["2"] == "NEIGHBOR"
+
+    # Every 4-neighbor of a BAD pixel, and only those, has the bit.
+    expected = np.zeros_like(bad)
+    expected[1:] |= bad[:-1]
+    expected[:-1] |= bad[1:]
+    expected[:, 1:] |= bad[:, :-1]
+    expected[:, :-1] |= bad[:, 1:]
+    assert np.array_equal(neighbor, expected)
+
+
 def test_get_nonlin():
     obj = NIRDAReference()
     parameters = obj.get_nonlin_parameters()
