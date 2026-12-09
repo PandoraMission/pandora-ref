@@ -139,6 +139,18 @@ def test_nirda_bad_pixel_neighbors():
     assert np.array_equal(neighbor, expected)
 
 
+def test_nirda_flat():
+    flat = NIRDAReference().get_flat()
+    assert flat.shape == (2048, 2048)
+    assert np.all(np.isfinite(flat))
+    assert np.all(np.abs(flat - 1) < 0.1)
+    # The science windows (column 1737, rows 959-1214) are measured; the
+    # rows of the readout lines are not.
+    window = flat[959:1215, 1737:1817]
+    assert 0.003 < window.std() < 0.03
+    assert np.all(flat[[961, 962, 1211, 1212]] == 1)
+
+
 def test_get_nonlin():
     obj = NIRDAReference()
     parameters = obj.get_nonlin_parameters()
