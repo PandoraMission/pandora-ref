@@ -98,3 +98,10 @@ def test_vega():
     w, s = obj._get_vega_data()
     assert isinstance(w, u.Quantity)
     assert isinstance(s, u.Quantity)
+
+
+def test_get_zeropoint():
+    for Ref in [NIRDAReference, VISDAReference]:
+        zeropoint = Ref().get_zeropoint()
+        assert zeropoint.unit.is_equivalent("erg / (s cm2 Angstrom)")
+        assert np.isfinite(zeropoint.value) and zeropoint.value > 0

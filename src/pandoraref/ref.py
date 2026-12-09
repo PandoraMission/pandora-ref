@@ -18,6 +18,9 @@ from .wcs import create_wcs
 
 __all__ = ["NIRDAReference", "VISDAReference"]
 
+# numpy 2.0 renamed trapz to trapezoid, and numpy 2.4 removed trapz.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 
 class RefMixins:
     """Mixins common to each detector."""
@@ -445,7 +448,7 @@ class RefMixins:
         """Returns the Vega magnitude system zeropoint of the detector."""
         wavelength, spectrum = self._get_vega_data()
         sens = self.get_sensitivity(wavelength)
-        zeropoint = np.trapz(spectrum * sens, wavelength) / np.trapz(
+        zeropoint = _trapezoid(spectrum * sens, wavelength) / _trapezoid(
             sens, wavelength
         )
         return zeropoint

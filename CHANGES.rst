@@ -1,3 +1,7 @@
+Unreleased
+----------
+- Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
+
 v2.9.2
 ------
 - Updated sensitivity function
