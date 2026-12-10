@@ -1,5 +1,6 @@
 v3.0.0 (in development)
 -----------------------
+- Added ``docs/example-reference-products.ipynb``: flat, bad pixels, nonlinearity, wavelength, sensitivity and PSF lobes
 - New NIRDA product ``psf_lobes.fits`` v1.0.0: two-lobe PSF separation and width per band and their change with mirror dT; added ``get_psf_lobe_parameters``
 - Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
 - Measured NIRDA nonlinearity (beta = 2.6e-6 /DN) replaces the dummy file; added ``get_nonlin`` and ``get_nonlin_parameters``

@@ -1,6 +1,6 @@
 [project]
 name = "pandoraref"
-version = "2.10.0"
+version = "3.0.0"
 description = ""
 authors = [
     {name = "Christina Hedges",email = "christina.l.hedges@nasa.gov"}
