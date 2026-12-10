@@ -63,6 +63,7 @@ For any given version number this package will have a single file for at least t
 For NIRDA only there will be a single file for
 
 - Wavelength as a function of pixel position (as measured)
+- Two-lobe PSF separation and width per wavelength band, against mirror temperature difference
 
 ### Future contents
 
@@ -158,6 +159,7 @@ Below is a table of the contents of `pandoraref`. This table is updated automati
 | NIRDA        | pixel_error_file            | v1.0.0         | SCIENCE       | Pandora DPC Software | Christina Hedges | 2026-08-13  | 2.81 KB     |
 | NIRDA        | pixel_position_file         | v2.0.1         | SCIENCE       | Pandora DPC Software | Christina Hedges | 2026-12-09  | 123.75 KB   |
 | NIRDA        | prf_file                    | v1.0.3         | SCIENCE       | Pandora MOC          | -                | 2026-08-13  | 42.19 KB    |
+| NIRDA        | psf_lobes_file              | v1.0.0         | SCIENCE       | pandoraref           | Joe P. Renaud    | 2026-12-10  | 11.25 KB    |
 | NIRDA        | qe_file                     | v0.1.0         | THEORETICAL   | Pandora DPC Software | Christina Hedges | 2026-01-20  | 36.56 KB    |
 | NIRDA        | readnoise_file              | dummy          | DUMMY         | Pandora DPC Software | Christina Hedges | 2026-01-20  | 2.81 KB     |
 | NIRDA        | sip_file                    | v0.1.0         | SIMULATION    | Pandora DPC Software | Christina Hedges | 2026-01-20  | 5.62 KB     |

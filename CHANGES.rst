@@ -1,5 +1,6 @@
-v2.10.0
--------
+v3.0.0 (in development)
+-----------------------
+- New NIRDA product ``psf_lobes.fits`` v1.0.0: two-lobe PSF separation and width per band and their change with mirror dT; added ``get_psf_lobe_parameters``
 - Fixed ``get_zeropoint`` under numpy 2.4 (``np.trapz`` was removed)
 - Measured NIRDA nonlinearity (beta = 2.6e-6 /DN) replaces the dummy file; added ``get_nonlin`` and ``get_nonlin_parameters``
 - NIRDA bad-pixel map v0.2.0: ``NEIGHBOR`` bit (value 2) on the 4 neighbors of ``BAD`` pixels

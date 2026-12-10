@@ -205,6 +205,31 @@ def test_get_nonlin():
         VISDAReference().get_nonlin(signal)
 
 
+def test_get_psf_lobe_parameters():
+    parameters = NIRDAReference().get_psf_lobe_parameters()
+    wavelength = parameters["wavelength"].to_value(u.micron)
+    assert len(wavelength) == 7
+    assert np.all(np.diff(wavelength) > 0)
+    assert parameters["reference_dt"] == 2 * u.K
+    assert parameters["dt99"] == 2.7 * u.K
+    # The lobes separate more toward the blue and as dT grows.
+    separation = parameters["separation"].to_value(u.pixel)
+    assert np.all(np.diff(separation) < 0)
+    assert np.all(parameters["separation_per_dt"] > 0 * u.pixel / u.K)
+    assert np.all(parameters["width"] > 0.5 * u.pixel)
+    assert parameters["width_per_dt"].unit == u.pixel / u.K
+    assert parameters["chunks"].dtype.kind == "i"
+    # Aperture that keeps both lobes in the 0.95 um band (the pipeline's
+    # quadratic in wavelength gives 12.2 columns at 0.95 um).
+    dt = parameters["dt99"] - parameters["reference_dt"]
+    width = (
+        parameters["separation"]
+        + parameters["separation_per_dt"] * dt
+        + 6 * (parameters["width"] + parameters["width_per_dt"] * dt)
+    )
+    assert np.isclose(width[0].to_value(u.pixel), 12.38, atol=0.01)
+
+
 def test_get_zeropoint():
     for Ref in [NIRDAReference, VISDAReference]:
         zeropoint = Ref().get_zeropoint()

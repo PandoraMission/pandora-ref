@@ -668,6 +668,52 @@ class NIRDAReference(RefMixins):
         )
 
     @property
+    def psf_lobes_file(self):
+        return os.path.join(
+            PACKAGEDIR,
+            "data",
+            self.name.lower(),
+            "psf_lobes.fits",
+        )
+
+    @lru_cache()
+    def _get_psf_lobe_data(self):
+        """This helper function ensures that we only have to do the IO of this file once"""
+        with fits.open(self.psf_lobes_file) as hdulist:
+            header = hdulist[0].header
+            table = hdulist["PSF LOBES"]
+            data = {
+                name.lower(): (
+                    u.Quantity(table.data[name], table.columns[name].unit)
+                    if table.columns[name].unit
+                    else np.asarray(table.data[name])
+                )
+                for name in table.columns.names
+            }
+            data["reference_dt"] = header["REFDT"] * u.K
+            data["dt99"] = header["DT99"] * u.K
+        return data
+
+    def get_psf_lobe_parameters(self):
+        """Get the two-lobe PSF parameters per wavelength band.
+
+        The NIRDA PSF has two lobes side by side across the dispersion.
+        Their separation and Gaussian width (columns) are linear in the
+        mirror temperature difference dT (primary minus secondary):
+        value(dT) = value + value_per_dt (dT - reference_dt).
+
+        Returns
+        -------
+        parameters : dict
+            ``wavelength`` (micron); ``separation``, ``width`` and their
+            residual ``*_scatter`` (pixel); ``separation_per_dt`` and
+            ``width_per_dt`` (pixel / K); ``chunks`` (number of 5-minute
+            fits per band); ``reference_dt`` and ``dt99`` (K, the 99th
+            percentile of dT in flight since 2026-08-01).
+        """
+        return dict(self._get_psf_lobe_data())
+
+    @property
     def spectrum_normalization_file(self):
         return os.path.join(
             PACKAGEDIR,
