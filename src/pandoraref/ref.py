@@ -329,9 +329,7 @@ class RefMixins:
         """This helper function ensures that we only have to do the IO of this file once"""
         with fits.open(self.throughput_file) as hdulist:
             wav_grid, throughput = (
-                u.Quantity(
-                    hdulist[1].data["wavelength"], hdulist[1].header["TUNIT1"]
-                ),
+                u.Quantity(hdulist[1].data["wavelength"], hdulist[1].header["TUNIT1"]),
                 u.Quantity(hdulist[1].data["throughput"]),
             )
         return wav_grid, throughput
@@ -364,9 +362,7 @@ class RefMixins:
         """This helper function ensures that we only have to do the IO of this file once"""
         with fits.open(self.qe_file) as hdulist:
             wav_grid, qe = (
-                u.Quantity(
-                    hdulist[1].data["wavelength"], hdulist[1].header["TUNIT1"]
-                ),
+                u.Quantity(hdulist[1].data["wavelength"], hdulist[1].header["TUNIT1"]),
                 u.Quantity(hdulist[1].data["qe"], hdulist[1].header["TUNIT2"]),
             )
         return wav_grid, qe
@@ -445,9 +441,7 @@ class RefMixins:
         """Returns the Vega magnitude system zeropoint of the detector."""
         wavelength, spectrum = self._get_vega_data()
         sens = self.get_sensitivity(wavelength)
-        zeropoint = np.trapz(spectrum * sens, wavelength) / np.trapz(
-            sens, wavelength
-        )
+        zeropoint = np.trapz(spectrum * sens, wavelength) / np.trapz(sens, wavelength)
         return zeropoint
 
     def get_wcs_from_SC(self, target_ra=0, target_dec=0, theta=0):
@@ -554,9 +548,7 @@ class NIRDAReference(RefMixins):
         """This helper function ensures that we only have to do the IO of this file once"""
         with fits.open(self.pixel_position_file) as hdulist:
             wav_grid, pixel_position = (
-                u.Quantity(
-                    hdulist[1].data["wavelength"], hdulist[1].header["TUNIT2"]
-                ),
+                u.Quantity(hdulist[1].data["wavelength"], hdulist[1].header["TUNIT2"]),
                 u.Quantity(
                     hdulist[1].data["pixel"],
                     hdulist[1].header["TUNIT1"],
@@ -630,9 +622,7 @@ class NIRDAReference(RefMixins):
         """This helper function ensures that we only have to do the IO of this file once"""
         with fits.open(self.spectrum_normalization_file) as hdulist:
             pix_grid, sens = (
-                u.Quantity(
-                    hdulist[1].data["pixel"], hdulist[1].header["TUNIT1"]
-                ),
+                u.Quantity(hdulist[1].data["pixel"], hdulist[1].header["TUNIT1"]),
                 u.Quantity(
                     hdulist[1].data["sensitivity"],
                     hdulist[1].header["TUNIT3"],
@@ -645,9 +635,7 @@ class NIRDAReference(RefMixins):
         """This helper function ensures that we only have to do the IO of this file once"""
         with fits.open(self.spectrum_normalization_file) as hdulist:
             wav_grid, sens = (
-                u.Quantity(
-                    hdulist[1].data["wavelength"], hdulist[1].header["TUNIT2"]
-                ),
+                u.Quantity(hdulist[1].data["wavelength"], hdulist[1].header["TUNIT2"]),
                 u.Quantity(
                     hdulist[1].data["sensitivity"],
                     hdulist[1].header["TUNIT3"],
@@ -773,4 +761,13 @@ class VISDAReference(RefMixins):
             "data",
             self.name.lower(),
             "stripes.fits",
+        )
+
+    @property
+    def prf_temperature_file(self):
+        return os.path.join(
+            PACKAGEDIR,
+            "data",
+            self.name.lower(),
+            "prf_temperature.fits",
         )
