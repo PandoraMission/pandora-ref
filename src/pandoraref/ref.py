@@ -139,6 +139,15 @@ class RefMixins:
             "prf.fits",
         )
 
+    @property
+    def prf_temperature_file(self):
+        return os.path.join(
+            PACKAGEDIR,
+            "data",
+            self.name.lower(),
+            "prf_temperature.fits",
+        )
+
     # def get_wcs(
     #     self,
     #     target_ra: u.Quantity = 0 * u.deg,
@@ -773,13 +782,4 @@ class VISDAReference(RefMixins):
             "data",
             self.name.lower(),
             "stripes.fits",
-        )
-
-    @property
-    def prf_temperature_file(self):
-        return os.path.join(
-            PACKAGEDIR,
-            "data",
-            self.name.lower(),
-            "prf_temperature.fits",
         )
