@@ -1,3 +1,8 @@
+v4.0.3
+------
+
+- Shifted the VISDA bias reference four columns toward decreasing detector X to correct its registration.
+
 v2.9.2
 ------
 - Updated sensitivity function
